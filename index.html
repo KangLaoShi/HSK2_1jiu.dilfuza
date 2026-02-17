@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 2 - Dilfuza Kāng lǎo shī</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif-cn { font-family: 'Noto Serif SC', serif; }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Data Structure ---
+        const LESSON_DATA = {
+            title: "九月去北京旅游最好",
+            subtitle: "Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz",
+            branding: "HSK 2 - 1-Dars",
+            vocabulary: [
+                { cn: "旅游", py: "lǚyóu", uz: "sayohat qilmoq", type: "fe'l" },
+                { cn: "觉得", py: "juéde", uz: "o'ylamoq; his qilmoq", type: "fe'l" },
+                { cn: "最", py: "zuì", uz: "eng", type: "ravish" },
+                { cn: "为什么", py: "wèi shénme", uz: "nima uchun", type: "so'roq olmoshi" },
+                { cn: "也", py: "yě", uz: "ham, shuningdek", type: "ravish" },
+                { cn: "运动", py: "yùndòng", uz: "sport; shug'ullanish", type: "ot; fe'l" },
+                { cn: "踢足球", py: "tī zúqiú", uz: "futbol o'ynash", type: "iboraviy fe'l" },
+                { cn: "一起", py: "yìqǐ", uz: "birgalikda", type: "ravish" },
+                { cn: "要", py: "yào", uz: "xohlamoq; kerak", type: "ko'makchi fe'l" },
+                { cn: "新", py: "xīn", uz: "yangi", type: "sifat" },
+                { cn: "它", py: "tā", uz: "u (hayvonlarga)", type: "olmosh" },
+                { cn: "眼睛", py: "yǎnjing", uz: "ko'z", type: "ot" }
+            ],
+            dialogues: [
+                {
+                    location: "1. 在学校 (Maktabda)",
+                    lines: [
+                        { role: "A", cn: "我要去北京旅游，你觉得什么时候去最好？", py: "Wǒ yào qù Běijīng lǚyóu, nǐ juéde shénme shíhou qù zuì hǎo?", uz: "Men Pekinga sayohat qilmoqchi edim. Nima deb o'ylaysan, borish uchun eng yaxshi payt qachon?", en: "I want to travel to Beijing, when do you think is the best time to go?", ru: "Я хочу поехать в Пекин, как ты думаешь, когда лучше всего поехать?" },
+                        { role: "B", cn: "九月去北京旅游最好。", py: "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.", uz: "Sentabr - Pekinga borish uchun eng yaxshi payt.", en: "September is the best time to visit Beijing.", ru: "Лучше всего ехать в Пекин в сентябре." },
+                        { role: "A", cn: "为什么？", py: "Wèi shénme?", uz: "Nima uchun?", en: "Why?", ru: "Почему?" },
+                        { role: "B", cn: "九月的北京天气不冷也不热。", py: "Jiǔ yuè de Běijīng tiānqì bù lěng yě bú rè.", uz: "Sentabr oyida Pekin havosi sovuq ham, issiq ham bo'lmaydi.", en: "The weather in Beijing in September is neither cold nor hot.", ru: "В сентябре погода в Пекине не холодная и не жаркая." }
+                    ]
+                },
+                {
+                    location: "2. 看照片 (Rasmga qarab)",
+                    lines: [
+                        { role: "A", cn: "你喜欢什么运动？", py: "Nǐ xǐhuan shénme yùndòng?", uz: "Sen qaysi sportni yaxshi ko'rasan?", en: "What sport do you like?", ru: "Какой вид спорта тебе нравится?" },
+                        { role: "B", cn: "我最喜欢踢足球。", py: "Wǒ zuì xǐhuan tī zúqiú.", uz: "Men futbolni juda yaxshi ko'raman.", en: "I like playing football the most.", ru: "Больше всего я люблю играть в футбол." },
+                        { role: "A", cn: "下午我们一起去踢足球吧。", py: "Xiàwǔ wǒmen yìqǐ qù tī zúqiú ba.", uz: "Tushdan keyin birgalikda futbol o'ynashga boraylik.", en: "Let's go play football together this afternoon.", ru: "Давай сегодня днем вместе пойдем играть в футбол." },
+                        { role: "B", cn: "好啊！", py: "Hǎo a!", uz: "Mayli!", en: "Great!", ru: "Хорошо!" }
+                    ]
+                },
+                {
+                    location: "3. 在家里 (Uyda)",
+                    lines: [
+                        { role: "A", cn: "我们要不要买几个新的椅子？", py: "Wǒmen yào bu yào mǎi jǐ ge xīn de yǐzi?", uz: "Bir nechta yangi stul olishimiz kerak emasmi, nima deb o'ylaysan?", en: "Should we buy some new chairs?", ru: "Нам нужно купить несколько новых стульев?" },
+                        { role: "B", cn: "好啊。什么时候去买？", py: "Hǎo a. Shénme shíhou qù mǎi?", uz: "Ha, olishimiz kerak. Qachon boramiz?", en: "Okay. When should we go buy them?", ru: "Хорошо. Когда пойдем покупать?" },
+                        { role: "A", cn: "明天下午怎么样？你明天几点能回来？", py: "Míngtiān xiàwǔ zěnmeyàng? Nǐ míngtiān jǐ diǎn néng huílai?", uz: "Ertaga tushdan keyin, nima deysan? Ertaga soat nechada uyga qaytasan?", en: "How about tomorrow afternoon? What time can you come back tomorrow?", ru: "Как насчет завтрашнего дня? Во сколько ты завтра сможешь вернуться?" },
+                        { role: "B", cn: "三点多。", py: "Sān diǎn duō.", uz: "Soat uchda (uchdan o'tganda).", en: "A bit after three.", ru: "В начале четвертого." }
+                    ]
+                },
+                {
+                    location: "4. 在家里 (Uyda)",
+                    lines: [
+                        { role: "A", cn: "桌子下面有个猫。", py: "Zhuōzi xiàmiàn yǒu ge māo.", uz: "Stol tagida mushuk bor.", en: "There is a cat under the table.", ru: "Под столом кошка." },
+                        { role: "B", cn: "那是我的猫，它叫花花。", py: "Nà shì wǒ de māo, tā jiào Huāhua.", uz: "U mening mushugim, uning laqabi Huahua.", en: "That's my cat, its name is Huahua.", ru: "Это моя кошка, ее зовут Хуахуа." },
+                        { role: "A", cn: "它很漂亮。", py: "Tā hěn piàoliang.", uz: "Juda chiroyli ekan.", en: "It is very beautiful.", ru: "Она очень красивая." },
+                        { role: "B", cn: "是啊，我觉得它的眼睛最漂亮。", py: "Shì a, wǒ juéde tā de yǎnjing zuì piàoliang.", uz: "Ha, shunaqa, menimcha, uning ko'zlari juda chiroyli.", en: "Yes, I think its eyes are the most beautiful.", ru: "Да, я думаю, ее глаза самые красивые." },
+                        { role: "A", cn: "它多大了？", py: "Tā duō dà le?", uz: "U necha yoshda (necha oylik)?", en: "How old is it?", ru: "Сколько ей?" },
+                        { role: "B", cn: "六个多月。", py: "Liù ge duō yuè.", uz: "Olti oylik.", en: "More than six months.", ru: "Больше шести месяцев." }
+                    ]
+                }
+            ],
+            grammar: [
+                {
+                    title: "1. 要 (yào)",
+                    desc: {
+                        uz: "Fe'ldan oldin kelib, xohish-istakni bildiradi.",
+                        ru: "Используется перед глаголом для выражения желания совершить какое-либо действие.",
+                        en: "Used before a verb to indicate a desire to do something."
+                    },
+                    examples: [
+                        { cn: "我要学习英语。", uz: "Men ingliz tilini o'rganmoqchiman.", ru: "Я хочу учить английский.", en: "I want to learn English." },
+                        { cn: "我们要不要买几个新的椅子？", uz: "Yangi stul olishimiz kerak emasmi?", ru: "Нужно ли нам купить несколько новых стульев?", en: "Should we buy some new chairs?" }
+                    ]
+                },
+                {
+                    title: "2. 最 (zuì)",
+                    desc: {
+                        uz: "Eng yuqori darajani ifodalaydi (Superlative).",
+                        ru: "Указывает на высшую степень качества или на первое место среди подобных вещей.",
+                        en: "Indicates the superlative degree or the first place among items of the same kind."
+                    },
+                    examples: [
+                        { cn: "大卫的汉语最好。", uz: "Davidning xitoy tili eng yaxshi.", ru: "У Давида самый лучший китайский язык.", en: "David's Chinese is the best." },
+                        { cn: "我最喜欢吃米饭。", uz: "Men eng ko'p guruch yeyishni yaxshi ko'raman.", ru: "Больше всего я люблю есть рис.", en: "I like eating rice the most." }
+                    ]
+                },
+                {
+                    title: "3. 几 (jǐ) & 多 (duō)",
+                    desc: {
+                        uz: "Chama sonlarni ifodalash (Approximate numbers).",
+                        ru: "Выражение приблизительных чисел.",
+                        en: "Expression of approximate numbers."
+                    },
+                    examples: [
+                        { cn: "十几个人", uz: "10 tadan ko'p (11-19 kishi)", ru: "Более десяти человек (11–19).", en: "More than ten people (11-19)." },
+                        { cn: "二十多个人", uz: "20 tadan ko'p kishi", ru: "Более двадцати человек.", en: "More than twenty people." }
+                    ]
+                }
+            ],
+            quiz: [
+                { question: "Xitoy tilida 'Sport' nima deyiladi?", options: ["足球", "运动", "旅游", "觉得"], correct: 1 },
+                { question: "Pekinga borish uchun eng yaxshi payt qachon?", options: ["三月", "六月", "九月", "十二月"], correct: 2 },
+                { question: "Sifatdoshdan oldin 'eng' so'zini qo'shish uchun qaysi so'z ishlatiladi?", options: ["也", "不", "最", "很"], correct: 2 },
+                { question: "Mushukning ko'zlari chiroyli. 'Ko'z' so'zi qaysi?", options: ["椅子", "眼睛", "运动", "旅游"], correct: 1 },
+                { question: "'Men xitoy tilini o'rganmoqchiman' gapida 'moqchiman' (istak) ma'nosini qaysi so'z beradi?", options: ["最", "也", "要", "新"], correct: 2 },
+                { question: "10 dan kichik bo'lgan noaniq sonni (masalan: 'bir nechta') ifodalash uchun qaysi so'z ishlatiladi?", options: ["几", "多", "也", "不"], correct: 0 },
+                { question: "'20 tadan ko'p kishi' (20+) ifodasi xitoy tilida qanday bo'ladi?", options: ["二十几个人", "二十多个人", "多二十个人", "二十人多"], correct: 1 },
+                { question: "'O'ylamoq' yoki 'his qilmoq' fe'lini toping.", options: ["觉得", "旅游", "运动", "喜欢"], correct: 0 },
+                { question: "'Nima uchun?' so'roq birikmasi qanday aytiladi?", options: ["什么", "为什么", "谁", "哪儿"], correct: 1 },
+                { question: "'Birgalikda' (Together) so'zini toping.", options: ["最", "也", "新", "一起"], correct: 3 }
+            ]
+        };
+
+        // --- Icons (SVG) ---
+        const Icons = {
+            BookOpen: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>,
+            MessageCircle: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>,
+            Settings: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
+            CheckCircle: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>,
+            ChevronRight: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>,
+            ChevronLeft: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>,
+            Globe: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>,
+            Trophy: () => <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55.47.98.97 1.21C11.47 18.44 12 18 12 18s.53.44 1.03.21c.5-.23.97-.66.97-1.21v-2.34"></path><path d="M12 14.66a5 5 0 1 0 0-9.32 5 5 0 0 0 0 9.32z"></path></svg>,
+            Send: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('vocabulary');
+            const [transLang, setTransLang] = useState('uz'); 
+            const [vocabIndex, setVocabIndex] = useState(0);
+            const [quizStep, setQuizStep] = useState(0);
+            const [score, setScore] = useState(0);
+            const [quizFinished, setQuizFinished] = useState(false);
+
+            const tabs = [
+                { id: 'vocabulary', icon: Icons.BookOpen, label: "Vocab", uz: "Lug'at" },
+                { id: 'dialogue', icon: Icons.MessageCircle, label: "Text", uz: "Matn" },
+                { id: 'grammar', icon: Icons.Settings, label: "Grammar", uz: "Qoida" },
+                { id: 'quiz', icon: Icons.CheckCircle, label: "Quiz", uz: "Test" }
+            ];
+
+            const handleQuizAnswer = (idx) => {
+                if (idx === LESSON_DATA.quiz[quizStep].correct) {
+                    setScore(score + 1);
+                }
+                if (quizStep < LESSON_DATA.quiz.length - 1) {
+                    setQuizStep(quizStep + 1);
+                } else {
+                    setQuizFinished(true);
+                }
+            };
+
+            const LangSelector = () => (
+                <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-6">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Icons.Globe />
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center sm:text-left">Tarjima tilini tanlang</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                        {['uz', 'ru', 'en', 'none'].map(langId => (
+                            <button
+                                key={langId}
+                                onClick={() => setTransLang(langId)}
+                                className={`py-2 rounded-lg text-[10px] font-black transition-all border ${
+                                    transLang === langId 
+                                    ? 'bg-blue-600 border-blue-600 text-white shadow-md' 
+                                    : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
+                                }`}
+                            >
+                                {langId === 'none' ? 'OFF' : langId.toUpperCase()}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row font-sans text-slate-900">
+                    {/* SIDEBAR (Desktop) */}
+                    <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 h-screen sticky top-0 p-6 shadow-xl z-20">
+                        <div className="mb-10">
+                            <h2 className="text-xl font-black text-slate-800 leading-tight mb-1">{LESSON_DATA.title}</h2>
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">Dilfuza Kāng lǎo shī</p>
+                        </div>
+                        <nav className="space-y-2 flex-1">
+                            {tabs.map(tab => (
+                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`w-full flex items-center gap-4 p-4 rounded-xl transition-all font-bold ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg transform scale-105' : 'text-slate-500 hover:bg-slate-50'}`}>
+                                    <tab.icon />
+                                    <div className="text-left">
+                                        <p className="text-xs uppercase tracking-widest">{tab.label}</p>
+                                        <p className="text-[10px] opacity-70 font-normal">{tab.uz}</p>
+                                    </div>
+                                </button>
+                            ))}
+                        </nav>
+                    </aside>
+
+                    {/* MAIN AREA */}
+                    <div className="flex-1 flex flex-col h-screen overflow-hidden">
+                        <header className="bg-white p-6 border-b border-slate-200 md:px-12 shrink-0 z-10 shadow-sm flex justify-between items-center">
+                            <div>
+                                <h1 className="text-xl md:text-3xl font-black text-slate-800 leading-tight truncate">{LESSON_DATA.title}</h1>
+                                <p className="text-xs md:text-md font-medium text-blue-600 italic truncate">{LESSON_DATA.subtitle}</p>
+                            </div>
+                        </header>
+
+                        <main className="flex-1 overflow-y-auto p-4 md:p-12 pb-24 md:pb-12 bg-slate-50/50">
+                            <div className="max-w-4xl mx-auto flex flex-col min-h-full">
+                                <div className="flex-1">
+                                    {activeTab === 'vocabulary' && (
+                                        <div className="space-y-8 animate-in fade-in duration-500">
+                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+                                                <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden flex flex-col justify-center min-h-[300px]">
+                                                    <span className="bg-white/20 px-4 py-1 rounded-full text-[10px] font-black uppercase mb-6 inline-block tracking-widest">So'z {vocabIndex + 1} / {LESSON_DATA.vocabulary.length}</span>
+                                                    <h2 className="text-5xl font-serif-cn font-bold mb-4">{LESSON_DATA.vocabulary[vocabIndex].cn}</h2>
+                                                    <p className="text-xl font-medium text-blue-100 mb-8">{LESSON_DATA.vocabulary[vocabIndex].py}</p>
+                                                    <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/20">
+                                                        <p className="text-[10px] text-blue-200 uppercase font-black mb-2 tracking-widest">O'zbekcha:</p>
+                                                        <p className="text-2xl font-bold">{LESSON_DATA.vocabulary[vocabIndex].uz}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-4">
+                                                    <div className="flex gap-4">
+                                                        <button onClick={() => setVocabIndex(prev => Math.max(0, prev - 1))} className="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95"><Icons.ChevronLeft /> Oldingi</button>
+                                                        <button onClick={() => setVocabIndex(prev => Math.min(LESSON_DATA.vocabulary.length - 1, prev + 1))} className="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95">Keyingi <Icons.ChevronRight /></button>
+                                                    </div>
+                                                    <div className="bg-white rounded-3xl border shadow-sm p-4 overflow-y-auto max-h-[350px]">
+                                                        {LESSON_DATA.vocabulary.map((v, i) => (
+                                                            <div key={i} onClick={() => setVocabIndex(i)} className={`p-4 mb-2 rounded-xl border cursor-pointer transition-all ${vocabIndex === i ? 'bg-blue-600 border-blue-600 text-white' : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-white'}`}>
+                                                                <span className="font-serif-cn font-bold text-lg mr-2">{v.cn}</span>
+                                                                <span className="text-[10px]">{v.py}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'dialogue' && (
+                                        <div className="space-y-8 animate-in slide-in-from-right duration-500">
+                                            <LangSelector />
+                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
+                                                {LESSON_DATA.dialogues.map((d, di) => (
+                                                    <div key={di} className="bg-white rounded-3xl shadow-sm border overflow-hidden flex flex-col">
+                                                        <div className="bg-slate-900 px-6 py-4 flex items-center gap-3">
+                                                            <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
+                                                            <span className="text-[11px] font-black text-white uppercase tracking-widest">{d.location}</span>
+                                                        </div>
+                                                        <div className="p-6 space-y-6">
+                                                            {d.lines.map((line, li) => (
+                                                                <div key={li} className={`flex gap-3 ${line.role === 'B' ? 'flex-row-reverse text-right' : ''}`}>
+                                                                    <div className={`w-8 h-8 rounded-2xl flex items-center justify-center text-[10px] font-black shrink-0 ${line.role === 'A' ? 'bg-indigo-600 text-white' : 'bg-pink-600 text-white'}`}>{line.role}</div>
+                                                                    <div className={`max-w-[85%] ${line.role === 'B' ? 'items-end' : ''}`}>
+                                                                        <p className="text-lg font-serif-cn font-bold text-slate-800 leading-snug">{line.cn}</p>
+                                                                        <p className="text-[10px] text-slate-400 font-mono tracking-tight">{line.py}</p>
+                                                                        {transLang !== 'none' && <p className="mt-2 text-[12px] text-slate-600 italic bg-slate-50 p-2 rounded-xl">{line[transLang]}</p>}
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'grammar' && (
+                                        <div className="space-y-6 animate-in fade-in duration-500 pb-12">
+                                            <LangSelector />
+                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                                {LESSON_DATA.grammar.map((g, gi) => (
+                                                    <div key={gi} className="bg-white p-8 rounded-3xl border shadow-sm group">
+                                                        <h3 className="font-black text-slate-800 text-lg uppercase mb-4 border-l-4 border-amber-400 pl-4">{g.title}</h3>
+                                                        <p className="text-slate-700 text-sm font-bold bg-slate-50 p-4 rounded-2xl mb-6">{transLang === 'none' ? g.desc['uz'] : g.desc[transLang]}</p>
+                                                        <div className="space-y-4">
+                                                            {g.examples.map((ex, ei) => (
+                                                                <div key={ei} className="bg-white border p-4 rounded-2xl shadow-sm hover:scale-[1.02] transition-transform">
+                                                                    <p className="text-lg font-serif-cn font-bold">{ex.cn}</p>
+                                                                    <p className="text-xs text-slate-500 italic mt-1">{transLang === 'none' ? ex['uz'] : ex[transLang]}</p>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'quiz' && (
+                                        <div className="animate-in zoom-in-95 duration-500 flex items-center justify-center min-h-[400px]">
+                                            {!quizFinished ? (
+                                                <div className="w-full max-w-2xl bg-white p-10 rounded-[40px] border shadow-2xl">
+                                                    <div className="flex justify-between items-center mb-8">
+                                                        <span className="text-[10px] font-black text-blue-600 uppercase">Savol {quizStep + 1} / {LESSON_DATA.quiz.length}</span>
+                                                        <div className="w-48 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-blue-600 transition-all duration-700" style={{width: `${((quizStep + 1)/LESSON_DATA.quiz.length)*100}%`}}></div></div>
+                                                    </div>
+                                                    <h3 className="text-2xl font-black text-slate-800 mb-8">{LESSON_DATA.quiz[quizStep].question}</h3>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                        {LESSON_DATA.quiz[quizStep].options.map((opt, oi) => (
+                                                            <button key={oi} onClick={() => handleQuizAnswer(oi)} className="w-full text-left p-6 rounded-3xl border-2 border-slate-100 hover:border-blue-600 hover:bg-blue-50 transition-all font-bold text-slate-700 flex justify-between items-center group">
+                                                                <span className="font-serif-cn text-xl">{opt}</span>
+                                                                <Icons.ChevronRight />
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="bg-white p-16 rounded-[50px] border shadow-2xl text-center space-y-8 max-w-xl w-full">
+                                                    <div className="bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-8 w-24 h-24"><Icons.Trophy /></div>
+                                                    <h2 className="text-4xl font-black text-slate-800">Barakalla!</h2>
+                                                    <div className="bg-blue-600 p-10 rounded-[40px] text-white shadow-2xl transform rotate-1"><p className="text-8xl font-black">{score} / {LESSON_DATA.quiz.length}</p></div>
+                                                    <button onClick={() => {setQuizStep(0); setScore(0); setQuizFinished(false);}} className="w-full bg-slate-900 text-white py-6 rounded-3xl font-black uppercase text-sm hover:bg-blue-600">Qayta boshlash</button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <footer className="mt-auto py-12 text-center space-y-4">
+                                    <div className="flex justify-center items-center gap-2 text-slate-400">
+                                        <div className="h-px w-8 bg-slate-200"></div>
+                                        <Icons.Send />
+                                        <div className="h-px w-8 bg-slate-200"></div>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">© 2026 Dilfuza Kāng lǎo shī</p>
+                                        <a href="https://t.me/diffila" target="_blank" className="text-[10px] font-bold text-blue-500 hover:underline">telegram@diffila</a>
+                                    </div>
+                                </footer>
+                            </div>
+                        </main>
+
+                        <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t p-3 grid grid-cols-4 gap-2 shadow-2xl backdrop-blur-md bg-white/90 z-50">
+                            {tabs.map(tab => (
+                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center justify-center p-3 rounded-2xl transition-all ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg scale-105' : 'bg-white text-slate-400'}`}>
+                                    <tab.icon />
+                                    <span className="text-[9px] font-black mt-1 uppercase tracking-wider">{tab.label}</span>
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
