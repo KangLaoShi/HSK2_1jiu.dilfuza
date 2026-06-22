@@ -6,25 +6,27 @@
     <title>HSK 2 - Dilfuza Kāng lǎo shī</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React and ReactDOM -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel for JSX -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap');
         body { font-family: 'Inter', sans-serif; }
         .font-serif-cn { font-family: 'Noto Serif SC', serif; }
         ::-webkit-scrollbar { display: none; }
         .voice-btn:active { transform: scale(0.9); }
+        
+        /* Add basic animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .animate-slide-in { animation: slideIn 0.5s ease-out; }
+        .animate-zoom-in { animation: zoomIn 0.5s ease-out; }
     </style>
 </head>
 <body class="bg-slate-100">
     <div id="root"></div>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
-
+    <script>
         // --- Data Structure ---
         const LESSON_DATA = {
             title: "九月去北京旅游最好",
@@ -50,7 +52,7 @@
                     lines: [
                         { role: "A", cn: "我要去北京旅游，你觉得什么时候去最好？", py: "Wǒ yào qù Běijīng lǚyóu, nǐ juéde shénme shíhou qù zuì hǎo?", uz: "Men Pekinga sayohat qilmoqchi edim. Nima deb o'ylaysan, borish uchun eng yaxshi payt qachon?", en: "I want to travel to Beijing, when do you think is the best time to go?", ru: "Я хочу поехать в Пекин, как ты думаешь, когда лучше всего поехать?" },
                         { role: "B", cn: "九月去北京旅游最好。", py: "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.", uz: "Sentabr - Pekinga borish uchun eng yaxshi payt.", en: "September is the best time to visit Beijing.", ru: "Лучше всего ехать в Пекин в сентябре." },
-                        { role: "A", cn: "为什么？", py: "Wèi shénme?", uz: "Nima uchun?", en: "Why?", ru: "Почему?" },
+                        { role: "A", cn: "为什么？", py: "Wèi shénme?", uz: "Nima uchun?", en: "Why?", ru: "为什么？" },
                         { role: "B", cn: "九月的北京天气不冷也不热。", py: "Jiǔ yuè de Běijīng tiānqì bù lěng yě bú rè.", uz: "Sentabr oyida Pekin havosi sovuq ham, issiq ham bo'lmaydi.", en: "The weather in Beijing in September is neither cold nor hot.", ru: "В сентябре погода в Пекине не холодная и не жаркая." }
                     ]
                 },
@@ -124,286 +126,386 @@
             ],
             quiz: [
                 { question: "“运动” 是什么意思？", options: ["Sayohat qilmoq", "Sport", "O'ylamoq", "Ko'z"], correct: 1 },
-                { question: "什么时候去北京旅游最好？", options: ["三月 (Mart)", "六月 (Iyun)", "九月 (Sentabr)", "十二月 (Dekabr)"], correct: 2 },
+                { question: "什么时候去北京旅游最好？", options: ["三月", "六月", "九月", "十二月"], correct: 2 },
                 { question: "“最” 在句子中是什么意思？", options: ["Ham / Shuningdek", "Eng (Superlative)", "Xohlamoq / Kerak", "Yangi"], correct: 1 },
                 { question: "“踢足球” 是什么运动？", options: ["Futbol o'ynash", "Basketbol o'ynash", "Yugurish", "Suzish"], correct: 0 },
                 { question: "“我要学习汉语” 中 “要” 是什么意思？", options: ["Eng yaxshi", "Ham / Shuningdek", "Xohlamoq / Mo'ljallamoq", "Bilmoq"], correct: 2 },
                 { question: "“几” 用于表达多少以下的数量？", options: ["5", "10", "20", "50"], correct: 1 },
                 { question: "“三十多个人” 是多少人？", options: ["30 dan kam kishi", "Roppa-rosa 30 kishi", "30 tadan ko'p kishi", "3 kishi"], correct: 2 },
                 { question: "“觉得” 的意思是什么？", options: ["Sayohatga borish", "Ko'rib qolmoq", "O'ylamoq / His qilmoq", "Futbol o'ynamoq"], correct: 2 },
-                { question: "猫的什么最漂亮？", options: ["眼睛 (Ko'zlari)", "椅子 (Stullari)", "运动 (Sporti)", "旅游 (Sayohati)"], correct: 0 },
+                { question: "猫的什么最漂亮？", options: ["眼睛", "椅子", "运动", "旅游"], correct: 0 },
                 { question: "“为什么” 是什么意思？", options: ["Qachon?", "Qayerda?", "Nima uchun?", "Qanday?"], correct: 2 },
                 { question: "“十几个人” 是多少人？", options: ["11 - 19 人", "10 人", "20 - 29 人", "1 - 9 人"], correct: 0 },
                 { question: "“几十个人” 是多少人？", options: ["11 - 19 人", "20 - 99 人", "100 人以上", "1 - 9 人"], correct: 1 }
             ]
         };
 
-        // --- Icons (SVG) ---
-        const Icons = {
-            BookOpen: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>,
-            MessageCircle: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>,
-            Settings: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1-2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
-            CheckCircle: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>,
-            ChevronRight: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>,
-            ChevronLeft: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>,
-            Globe: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>,
-            Trophy: () => <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55.47.98.97 1.21C11.47 18.44 12 18 12 18s.53.44 1.03.21c.5-.23.97-.66.97-1.21v-2.34"></path><path d="M12 14.66a5 5 0 1 0 0-9.32 5 5 0 0 0 0 9.32z"></path></svg>,
-            Send: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>,
-            Volume: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        // --- App State ---
+        let state = {
+            activeTab: 'vocabulary',
+            transLang: 'uz',
+            vocabIndex: 0,
+            quizStep: 0,
+            score: 0,
+            quizFinished: false
         };
 
-        const App = () => {
-            const [activeTab, setActiveTab] = useState('vocabulary');
-            const [transLang, setTransLang] = useState('uz'); 
-            const [vocabIndex, setVocabIndex] = useState(0);
-            const [quizStep, setQuizStep] = useState(0);
-            const [score, setScore] = useState(0);
-            const [quizFinished, setQuizFinished] = useState(false);
+        // --- SVGs ---
+        const Icons = {
+            BookOpen: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+            MessageCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+            Settings: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+            CheckCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+            ChevronRight: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
+            ChevronLeft: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
+            Globe: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
+            Trophy: `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55.47.98.97 1.21C11.47 18.44 12 18 12 18s.53.44 1.03.21c.5-.23.97-.66.97-1.21v-2.34"></path><path d="M12 14.66a5 5 0 1 0 0-9.32 5 5 0 0 0 0 9.32z"></path></svg>`,
+            Send: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+            Volume: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`
+        };
 
-            const tabs = [
-                { id: 'vocabulary', icon: Icons.BookOpen, label: "Vocab", uz: "Lug'at" },
-                { id: 'dialogue', icon: Icons.MessageCircle, label: "Text", uz: "Matn" },
-                { id: 'grammar', icon: Icons.Settings, label: "Grammar", uz: "Qoida" },
-                { id: 'quiz', icon: Icons.CheckCircle, label: "Quiz", uz: "Test" }
+        const tabs = [
+            { id: 'vocabulary', icon: Icons.BookOpen, label: "Vocab", uz: "Lug'at" },
+            { id: 'dialogue', icon: Icons.MessageCircle, label: "Text", uz: "Matn" },
+            { id: 'grammar', icon: Icons.Settings, label: "Grammar", uz: "Qoida" },
+            { id: 'quiz', icon: Icons.CheckCircle, label: "Quiz", uz: "Test" }
+        ];
+
+        // --- Logic Handlers ---
+        window.handleSpeak = function(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        window.setActiveTab = function(tabId) {
+            state.activeTab = tabId;
+            render();
+        };
+
+        window.setTransLang = function(lang) {
+            state.transLang = lang;
+            render();
+        };
+
+        window.setVocabIndex = function(idx) {
+            state.vocabIndex = idx;
+            render();
+        };
+
+        window.nextVocab = function() {
+            state.vocabIndex = Math.min(LESSON_DATA.vocabulary.length - 1, state.vocabIndex + 1);
+            render();
+        };
+
+        window.prevVocab = function() {
+            state.vocabIndex = Math.max(0, state.vocabIndex - 1);
+            render();
+        };
+
+        window.handleQuizAnswer = function(idx) {
+            if (idx === LESSON_DATA.quiz[state.quizStep].correct) {
+                state.score += 1;
+            }
+            if (state.quizStep < LESSON_DATA.quiz.length - 1) {
+                state.quizStep += 1;
+            } else {
+                state.quizFinished = true;
+            }
+            render();
+        };
+
+        window.restartQuiz = function() {
+            state.quizStep = 0;
+            state.score = 0;
+            state.quizFinished = false;
+            render();
+        };
+
+        // --- Render Functions ---
+        function renderLangSelector() {
+            const langs = [
+                { id: 'uz', label: 'UZ' },
+                { id: 'ru', label: 'RU' },
+                { id: 'en', label: 'EN' },
+                { id: 'none', label: 'OFF' }
             ];
 
-            const handleSpeak = (text) => {
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel(); // Stop current speech
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'zh-CN';
-                    utterance.rate = 0.9; // Slightly slower for learning
-                    window.speechSynthesis.speak(utterance);
-                }
-            };
+            const buttons = langs.map(lang => `
+                <button onclick="window.setTransLang('${lang.id}')" 
+                    class="py-2 rounded-lg text-[10px] font-black transition-all border ${state.transLang === lang.id ? 'bg-blue-600 border-blue-600 text-white shadow-md' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'}">
+                    ${lang.label}
+                </button>
+            `).join('');
 
-            const handleQuizAnswer = (idx) => {
-                if (idx === LESSON_DATA.quiz[quizStep].correct) {
-                    setScore(score + 1);
-                }
-                if (quizStep < LESSON_DATA.quiz.length - 1) {
-                    setQuizStep(quizStep + 1);
-                } else {
-                    setQuizFinished(true);
-                }
-            };
-
-            const LangSelector = () => (
-                <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-6">
-                    <div className="flex items-center gap-2 mb-3">
-                        <Icons.Globe />
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center sm:text-left">Tarjima tilini tanlang</span>
+            return `
+                <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        ${Icons.Globe}
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center sm:text-left">Tarjima tilini tanlang</span>
                     </div>
-                    <div className="grid grid-cols-4 gap-2">
-                        {['uz', 'ru', 'en', 'none'].map(langId => (
-                            <button
-                                key={langId}
-                                onClick={() => setTransLang(langId)}
-                                className={`py-2 rounded-lg text-[10px] font-black transition-all border ${
-                                    transLang === langId 
-                                    ? 'bg-blue-600 border-blue-600 text-white shadow-md' 
-                                    : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
-                                }`}
-                            >
-                                {langId === 'none' ? 'OFF' : langId.toUpperCase()}
-                            </button>
-                        ))}
+                    <div class="grid grid-cols-4 gap-2">
+                        ${buttons}
                     </div>
                 </div>
-            );
+            `;
+        }
 
-            return (
-                <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row font-sans text-slate-900">
-                    {/* SIDEBAR (Desktop) */}
-                    <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 h-screen sticky top-0 p-6 shadow-xl z-20">
-                        <div className="mb-10">
-                            <h2 className="text-xl font-black text-slate-800 leading-tight mb-1">{LESSON_DATA.title}</h2>
-                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">Dilfuza Kāng lǎo shī</p>
+        function renderVocabularyTab() {
+            const vocab = LESSON_DATA.vocabulary[state.vocabIndex];
+            const listItems = LESSON_DATA.vocabulary.map((v, i) => `
+                <div onclick="window.setVocabIndex(${i})" class="p-4 mb-2 rounded-xl border cursor-pointer transition-all ${state.vocabIndex === i ? 'bg-blue-600 border-blue-600 text-white' : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-white'}">
+                    <span class="font-serif-cn font-bold text-lg mr-2">${v.cn}</span>
+                    <span class="text-[10px]">${v.py}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="space-y-8 animate-fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+                        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden flex flex-col justify-center min-h-[300px]">
+                            <span class="bg-white/20 px-4 py-1 rounded-full text-[10px] font-black uppercase mb-6 inline-block tracking-widest w-max">So'z ${state.vocabIndex + 1} / ${LESSON_DATA.vocabulary.length}</span>
+                            <div class="flex items-center gap-4 mb-4">
+                                <h2 class="text-5xl font-serif-cn font-bold">${vocab.cn}</h2>
+                                <button onclick="window.handleSpeak('${vocab.cn}')" class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-all voice-btn">${Icons.Volume}</button>
+                            </div>
+                            <p class="text-xl font-medium text-blue-100 mb-8">${vocab.py}</p>
+                            <div class="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/20">
+                                <p class="text-[10px] text-blue-200 uppercase font-black mb-2 tracking-widest">O'zbekcha:</p>
+                                <p class="text-2xl font-bold">${vocab.uz}</p>
+                            </div>
                         </div>
-                        <nav className="space-y-2 flex-1">
-                            {tabs.map(tab => (
-                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`w-full flex items-center gap-4 p-4 rounded-xl transition-all font-bold ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg transform scale-105' : 'text-slate-500 hover:bg-slate-50'}`}>
-                                    <tab.icon />
-                                    <div className="text-left">
-                                        <p className="text-xs uppercase tracking-widest">{tab.label}</p>
-                                        <p className="text-[10px] opacity-70 font-normal">{tab.uz}</p>
-                                    </div>
-                                </button>
-                            ))}
+                        <div class="space-y-4">
+                            <div class="flex gap-4">
+                                <button onclick="window.prevVocab()" class="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95 gap-2">${Icons.ChevronLeft} Oldingi</button>
+                                <button onclick="window.nextVocab()" class="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95 gap-2">Keyingi ${Icons.ChevronRight}</button>
+                            </div>
+                            <div class="bg-white rounded-3xl border shadow-sm p-4 overflow-y-auto max-h-[350px]">
+                                ${listItems}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDialogueTab() {
+            const dialogueBoxes = LESSON_DATA.dialogues.map((d, di) => {
+                const lines = d.lines.map((line, li) => {
+                    const isB = line.role === 'B';
+                    const roleColor = isB ? 'bg-pink-600' : 'bg-indigo-600';
+                    const translation = state.transLang !== 'none' ? `<p class="mt-2 text-[12px] text-slate-600 italic bg-slate-50 p-2 rounded-xl text-left">${line[state.transLang]}</p>` : '';
+                    
+                    return `
+                        <div class="flex gap-3 ${isB ? 'flex-row-reverse text-right' : ''}">
+                            <div class="w-8 h-8 rounded-2xl flex items-center justify-center text-[10px] font-black shrink-0 ${roleColor} text-white">${line.role}</div>
+                            <div class="max-w-[85%] ${isB ? 'flex flex-col items-end' : ''}">
+                                <div class="flex items-center gap-2 mb-1 group">
+                                    <p class="text-lg font-serif-cn font-bold text-slate-800 leading-snug">${line.cn}</p>
+                                    <button onclick="window.handleSpeak('${line.cn}')" class="p-1.5 text-slate-400 hover:text-blue-600 transition-colors voice-btn">${Icons.Volume}</button>
+                                </div>
+                                <p class="text-[10px] text-slate-400 font-mono tracking-tight">${line.py}</p>
+                                ${translation}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl shadow-sm border overflow-hidden flex flex-col">
+                        <div class="bg-slate-900 px-6 py-4 flex items-center gap-3">
+                            <div class="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
+                            <span class="text-[11px] font-black text-white uppercase tracking-widest">${d.location}</span>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            ${lines}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-8 animate-slide-in pb-12">
+                    ${renderLangSelector()}
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        ${dialogueBoxes}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGrammarTab() {
+            const grammarBoxes = LESSON_DATA.grammar.map((g, gi) => {
+                const desc = state.transLang === 'none' ? g.desc['uz'] : g.desc[state.transLang];
+                const examples = g.examples.map((ex, ei) => {
+                    const trans = state.transLang === 'none' ? ex['uz'] : ex[state.transLang];
+                    return `
+                        <div class="bg-white border p-4 rounded-2xl shadow-sm hover:scale-[1.02] transition-transform">
+                            <div class="flex items-center justify-between mb-2">
+                                <p class="text-lg font-serif-cn font-bold">${ex.cn}</p>
+                                <button onclick="window.handleSpeak('${ex.cn}')" class="text-slate-300 hover:text-blue-500 voice-btn">${Icons.Volume}</button>
+                            </div>
+                            <p class="text-xs text-slate-500 italic mt-1">${trans}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white p-8 rounded-3xl border shadow-sm group">
+                        <h3 class="font-black text-slate-800 text-lg uppercase mb-4 border-l-4 border-amber-400 pl-4">${g.title}</h3>
+                        <p class="text-slate-700 text-sm font-bold bg-slate-50 p-4 rounded-2xl mb-6">${desc}</p>
+                        <div class="space-y-4">
+                            <p class="text-[10px] uppercase font-black text-slate-400 tracking-widest px-1">Misollar</p>
+                            ${examples}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-6 animate-fade-in pb-12">
+                    ${renderLangSelector()}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${grammarBoxes}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuizTab() {
+            if (!state.quizFinished) {
+                const q = LESSON_DATA.quiz[state.quizStep];
+                const options = q.options.map((opt, oi) => `
+                    <button onclick="window.handleQuizAnswer(${oi})" class="w-full text-left p-6 rounded-3xl border-2 border-slate-100 hover:border-blue-600 hover:bg-blue-50 transition-all font-bold text-slate-700 flex justify-between items-center group">
+                        <span class="text-lg">${opt}</span>
+                        ${Icons.ChevronRight}
+                    </button>
+                `).join('');
+
+                const progress = ((state.quizStep + 1) / LESSON_DATA.quiz.length) * 100;
+
+                return `
+                    <div class="animate-zoom-in flex items-center justify-center min-h-[400px]">
+                        <div class="w-full max-w-2xl bg-white p-10 rounded-[40px] border shadow-2xl">
+                            <div class="flex justify-between items-center mb-8">
+                                <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest text-center sm:text-left">HSK 2 Sinov Testi</span>
+                                <div class="w-48 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-600 transition-all duration-700" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <span class="text-[10px] font-black text-slate-400 uppercase">Savol ${state.quizStep + 1} / ${LESSON_DATA.quiz.length}</span>
+                            </div>
+                            <div class="flex items-center gap-4 mb-8">
+                                <h3 class="text-2xl font-black text-slate-800 font-serif-cn">${q.question}</h3>
+                                <button onclick="window.handleSpeak('${q.question}')" class="p-1.5 text-slate-300 hover:text-blue-600 voice-btn">${Icons.Volume}</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${options}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="animate-zoom-in flex items-center justify-center min-h-[400px]">
+                        <div class="bg-white p-16 rounded-[50px] border shadow-2xl text-center space-y-8 max-w-xl w-full">
+                            <div class="bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-8 w-24 h-24">${Icons.Trophy}</div>
+                            <h2 class="text-4xl font-black text-slate-800">Barakalla!</h2>
+                            <div class="bg-blue-600 p-10 rounded-[40px] text-white shadow-2xl transform rotate-1">
+                                <p class="text-8xl font-black">${state.score} / ${LESSON_DATA.quiz.length}</p>
+                            </div>
+                            <button onclick="window.restartQuiz()" class="w-full bg-slate-900 text-white py-6 rounded-3xl font-black uppercase text-sm hover:bg-blue-600">Qayta boshlash</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- Main Render Function ---
+        function render() {
+            let activeContent = '';
+            if (state.activeTab === 'vocabulary') activeContent = renderVocabularyTab();
+            if (state.activeTab === 'dialogue') activeContent = renderDialogueTab();
+            if (state.activeTab === 'grammar') activeContent = renderGrammarTab();
+            if (state.activeTab === 'quiz') activeContent = renderQuizTab();
+
+            const desktopNavItems = tabs.map(tab => `
+                <button onclick="window.setActiveTab('${tab.id}')" class="w-full flex items-center gap-4 p-4 rounded-xl transition-all font-bold ${state.activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg transform scale-105' : 'text-slate-500 hover:bg-slate-50'}">
+                    ${tab.icon}
+                    <div class="text-left">
+                        <p class="text-xs uppercase tracking-widest">${tab.label}</p>
+                        <p class="text-[10px] opacity-70 font-normal">${tab.uz}</p>
+                    </div>
+                </button>
+            `).join('');
+
+            const mobileNavItems = tabs.map(tab => `
+                <button onclick="window.setActiveTab('${tab.id}')" class="flex flex-col items-center justify-center p-3 rounded-2xl transition-all ${state.activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg scale-105' : 'bg-white text-slate-400'}">
+                    ${tab.icon}
+                    <span class="text-[9px] font-black mt-1 uppercase tracking-wider">${tab.label}</span>
+                </button>
+            `).join('');
+
+            const html = `
+                <div class="min-h-screen flex flex-col md:flex-row w-full">
+                    <!-- SIDEBAR (Desktop) -->
+                    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 h-screen sticky top-0 p-6 shadow-xl z-20">
+                        <div class="mb-10">
+                            <h2 class="text-xl font-black text-slate-800 leading-tight mb-1">${LESSON_DATA.title}</h2>
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">Dilfuza Kāng lǎo shī</p>
+                        </div>
+                        <nav class="space-y-2 flex-1">
+                            ${desktopNavItems}
                         </nav>
                     </aside>
 
-                    {/* MAIN AREA */}
-                    <div className="flex-1 flex flex-col h-screen overflow-hidden">
-                        <header className="bg-white p-6 border-b border-slate-200 md:px-12 shrink-0 z-10 shadow-sm flex justify-between items-center">
+                    <!-- MAIN AREA -->
+                    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+                        <header class="bg-white p-6 border-b border-slate-200 md:px-12 shrink-0 z-10 shadow-sm flex justify-between items-center">
                             <div>
-                                <h1 className="text-xl md:text-3xl font-black text-slate-800 leading-tight truncate">{LESSON_DATA.title}</h1>
-                                <p className="text-xs md:text-md font-medium text-blue-600 italic truncate">{LESSON_DATA.subtitle}</p>
+                                <h1 class="text-xl md:text-3xl font-black text-slate-800 leading-tight truncate">${LESSON_DATA.title}</h1>
+                                <p class="text-xs md:text-md font-medium text-blue-600 italic truncate">${LESSON_DATA.subtitle}</p>
                             </div>
                         </header>
 
-                        <main className="flex-1 overflow-y-auto p-4 md:p-12 pb-24 md:pb-12 bg-slate-50/50">
-                            <div className="max-w-4xl mx-auto flex flex-col min-h-full">
-                                <div className="flex-1">
-                                    {activeTab === 'vocabulary' && (
-                                        <div className="space-y-8 animate-in fade-in duration-500">
-                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-                                                <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden flex flex-col justify-center min-h-[300px]">
-                                                    <span className="bg-white/20 px-4 py-1 rounded-full text-[10px] font-black uppercase mb-6 inline-block tracking-widest">So'z {vocabIndex + 1} / {LESSON_DATA.vocabulary.length}</span>
-                                                    <div className="flex items-center gap-4 mb-4">
-                                                        <h2 className="text-5xl font-serif-cn font-bold">{LESSON_DATA.vocabulary[vocabIndex].cn}</h2>
-                                                        <button onClick={() => handleSpeak(LESSON_DATA.vocabulary[vocabIndex].cn)} className="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-all voice-btn"><Icons.Volume /></button>
-                                                    </div>
-                                                    <p className="text-xl font-medium text-blue-100 mb-8">{LESSON_DATA.vocabulary[vocabIndex].py}</p>
-                                                    <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/20">
-                                                        <p className="text-[10px] text-blue-200 uppercase font-black mb-2 tracking-widest">O'zbekcha:</p>
-                                                        <p className="text-2xl font-bold">{LESSON_DATA.vocabulary[vocabIndex].uz}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="space-y-4">
-                                                    <div className="flex gap-4">
-                                                        <button onClick={() => setVocabIndex(prev => Math.max(0, prev - 1))} className="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95"><Icons.ChevronLeft /> Oldingi</button>
-                                                        <button onClick={() => setVocabIndex(prev => Math.min(LESSON_DATA.vocabulary.length - 1, prev + 1))} className="flex-1 bg-white border p-4 rounded-2xl flex items-center justify-center font-black active:scale-95">Keyingi <Icons.ChevronRight /></button>
-                                                    </div>
-                                                    <div className="bg-white rounded-3xl border shadow-sm p-4 overflow-y-auto max-h-[350px]">
-                                                        {LESSON_DATA.vocabulary.map((v, i) => (
-                                                            <div key={i} onClick={() => setVocabIndex(i)} className={`p-4 mb-2 rounded-xl border cursor-pointer transition-all ${vocabIndex === i ? 'bg-blue-600 border-blue-600 text-white' : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-white'}`}>
-                                                                <span className="font-serif-cn font-bold text-lg mr-2">{v.cn}</span>
-                                                                <span className="text-[10px]">{v.py}</span>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'dialogue' && (
-                                        <div className="space-y-8 animate-in slide-in-from-right duration-500">
-                                            <LangSelector />
-                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
-                                                {LESSON_DATA.dialogues.map((d, di) => (
-                                                    <div key={di} className="bg-white rounded-3xl shadow-sm border overflow-hidden flex flex-col">
-                                                        <div className="bg-slate-900 px-6 py-4 flex items-center gap-3">
-                                                            <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
-                                                            <span className="text-[11px] font-black text-white uppercase tracking-widest">{d.location}</span>
-                                                        </div>
-                                                        <div className="p-6 space-y-6">
-                                                            {d.lines.map((line, li) => (
-                                                                <div key={li} className={`flex gap-3 ${line.role === 'B' ? 'flex-row-reverse text-right' : ''}`}>
-                                                                    <div className={`w-8 h-8 rounded-2xl flex items-center justify-center text-[10px] font-black shrink-0 ${line.role === 'A' ? 'bg-indigo-600 text-white' : 'bg-pink-600 text-white'}`}>{line.role}</div>
-                                                                    <div className={`max-w-[85%] ${line.role === 'B' ? 'flex flex-col items-end' : ''}`}>
-                                                                        <div className="flex items-center gap-2 mb-1 group">
-                                                                            <p className="text-lg font-serif-cn font-bold text-slate-800 leading-snug">{line.cn}</p>
-                                                                            <button onClick={() => handleSpeak(line.cn)} className="p-1.5 text-slate-400 hover:text-blue-600 transition-colors voice-btn"><Icons.Volume /></button>
-                                                                        </div>
-                                                                        <p className="text-[10px] text-slate-400 font-mono tracking-tight">{line.py}</p>
-                                                                        {transLang !== 'none' && <p className={`mt-2 text-[12px] text-slate-600 italic bg-slate-50 p-2 rounded-xl ${line.role === 'B' ? 'text-right' : ''}`}>{line[transLang]}</p>}
-                                                                    </div>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'grammar' && (
-                                        <div className="space-y-6 animate-in fade-in duration-500 pb-12">
-                                            <LangSelector />
-                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                                {LESSON_DATA.grammar.map((g, gi) => (
-                                                    <div key={gi} className="bg-white p-8 rounded-3xl border shadow-sm group">
-                                                        <h3 className="font-black text-slate-800 text-lg uppercase mb-4 border-l-4 border-amber-400 pl-4">{g.title}</h3>
-                                                        <p className="text-slate-700 text-sm font-bold bg-slate-50 p-4 rounded-2xl mb-6">
-                                                            {transLang === 'none' ? g.desc['uz'] : g.desc[transLang]}
-                                                        </p>
-                                                        <div className="space-y-4">
-                                                            <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest px-1">Misollar</p>
-                                                            {g.examples.map((ex, ei) => (
-                                                                <div key={ei} className="bg-white border p-4 rounded-2xl shadow-sm hover:scale-[1.02] transition-transform">
-                                                                    <div className="flex items-center justify-between mb-2">
-                                                                        <p className="text-lg font-serif-cn font-bold">{ex.cn}</p>
-                                                                        <button onClick={() => handleSpeak(ex.cn)} className="text-slate-300 hover:text-blue-500 voice-btn"><Icons.Volume /></button>
-                                                                    </div>
-                                                                    <p className="text-xs text-slate-500 italic mt-1">
-                                                                        {transLang === 'none' ? ex['uz'] : ex[transLang]}
-                                                                    </p>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'quiz' && (
-                                        <div className="animate-in zoom-in-95 duration-500 flex items-center justify-center min-h-[400px]">
-                                            {!quizFinished ? (
-                                                <div className="w-full max-w-2xl bg-white p-10 rounded-[40px] border shadow-2xl">
-                                                    <div className="flex justify-between items-center mb-8">
-                                                        <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest text-center sm:text-left">HSK 2 Sinov Testi</span>
-                                                        <div className="w-48 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-blue-600 transition-all duration-700" style={{width: `${((quizStep + 1)/LESSON_DATA.quiz.length)*100}%`}}></div></div>
-                                                    </div>
-                                                    <div className="mb-4">
-                                                        <span className="text-[10px] font-black text-slate-400 uppercase">Savol {quizStep + 1} / {LESSON_DATA.quiz.length}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-4 mb-8">
-                                                        <h3 className="text-2xl font-black text-slate-800 font-serif-cn">{LESSON_DATA.quiz[quizStep].question}</h3>
-                                                        <button onClick={() => handleSpeak(LESSON_DATA.quiz[quizStep].question)} className="p-1.5 text-slate-300 hover:text-blue-600 voice-btn"><Icons.Volume /></button>
-                                                    </div>
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                        {LESSON_DATA.quiz[quizStep].options.map((opt, oi) => (
-                                                            <button key={oi} onClick={() => handleQuizAnswer(oi)} className="w-full text-left p-6 rounded-3xl border-2 border-slate-100 hover:border-blue-600 hover:bg-blue-50 transition-all font-bold text-slate-700 flex justify-between items-center group">
-                                                                <span className="text-lg">{opt}</span>
-                                                                <Icons.ChevronRight />
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="bg-white p-16 rounded-[50px] border shadow-2xl text-center space-y-8 max-w-xl w-full">
-                                                    <div className="bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-8 w-24 h-24"><Icons.Trophy /></div>
-                                                    <h2 className="text-4xl font-black text-slate-800">Barakalla!</h2>
-                                                    <div className="bg-blue-600 p-10 rounded-[40px] text-white shadow-2xl transform rotate-1"><p className="text-8xl font-black">{score} / {LESSON_DATA.quiz.length}</p></div>
-                                                    <button onClick={() => {setQuizStep(0); setScore(0); setQuizFinished(false);}} className="w-full bg-slate-900 text-white py-6 rounded-3xl font-black uppercase text-sm hover:bg-blue-600">Qayta boshlash</button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
+                        <main class="flex-1 overflow-y-auto p-4 md:p-12 pb-24 md:pb-12 bg-slate-50/50">
+                            <div class="max-w-4xl mx-auto flex flex-col min-h-full">
+                                <div class="flex-1">
+                                    ${activeContent}
                                 </div>
 
-                                <footer className="mt-auto py-12 text-center space-y-4">
-                                    <div className="flex justify-center items-center gap-2 text-slate-400">
-                                        <div className="h-px w-8 bg-slate-200"></div>
-                                        <Icons.Send />
-                                        <div className="h-px w-8 bg-slate-200"></div>
+                                <footer class="mt-auto py-12 text-center space-y-4">
+                                    <div class="flex justify-center items-center gap-2 text-slate-400">
+                                        <div class="h-px w-8 bg-slate-200"></div>
+                                        ${Icons.Send}
+                                        <div class="h-px w-8 bg-slate-200"></div>
                                     </div>
-                                    <div className="space-y-1">
-                                        <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">© 2026 Dilfuza Kāng lǎo shī</p>
-                                        <a href="https://t.me/diffila" target="_blank" className="text-[10px] font-bold text-blue-500 hover:underline">telegram@diffila</a>
+                                    <div class="space-y-1">
+                                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">© 2026 Dilfuza Kāng lǎo shī</p>
+                                        <a href="https://t.me/diffila" target="_blank" class="text-[10px] font-bold text-blue-500 hover:underline">telegram@diffila</a>
                                     </div>
                                 </footer>
                             </div>
                         </main>
 
-                        <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t p-3 grid grid-cols-4 gap-2 shadow-2xl backdrop-blur-md bg-white/90 z-50">
-                            {tabs.map(tab => (
-                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center justify-center p-3 rounded-2xl transition-all ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg scale-105' : 'bg-white text-slate-400'}`}>
-                                    <tab.icon />
-                                    <span className="text-[9px] font-black mt-1 uppercase tracking-wider">{tab.label}</span>
-                                </button>
-                            ))}
+                        <!-- MOBILE NAV -->
+                        <nav class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t p-3 grid grid-cols-4 gap-2 shadow-2xl backdrop-blur-md bg-white/90 z-50">
+                            ${mobileNavItems}
                         </nav>
                     </div>
                 </div>
-            );
-        };
+            `;
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+            document.getElementById('root').innerHTML = html;
+        }
+
+        // Initialize App
+        render();
     </script>
 </body>
 </html>
